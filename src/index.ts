@@ -38,7 +38,11 @@ const KEYPAD: Record<string, string> = {
 
 // The extension marker must follow at least one digit so that a vanity word
 // ending in "x" (or a lone "#") is not misread as an extension.
-const EXTENSION = /^(.*\d[\s.)-]*?)[\s,;]*(?:extension|ext\.?|x|#)\s*[.:]?\s*(\d{1,7})\s*#?$/i;
+const EXTENSION = /^(.*\d[\s.)-]*?)[\s,;]*(?:extension|ext\.?|x|#)\s*[.:=]?\s*(\d{1,7})\s*#?$/i;
+
+// Hyphen, non-breaking hyphen, figure dash, en dash, em dash, horizontal bar,
+// minus sign, and the small and fullwidth hyphen-minus.
+const UNICODE_DASHES = /[‐-―−﹘﹣－]/g;
 
 function invalid(reason: string, extra: Partial<PhoneResult> = {}): PhoneResult {
   return {
@@ -73,7 +77,12 @@ export function formatPhone(input: string, options: FormatOptions = {}): PhoneRe
     }
   }
 
-  let text = String(input ?? "").trim();
+  let text = String(input ?? "")
+    // Numbers copied from websites, Word or PDFs often use typographic dashes.
+    .replace(UNICODE_DASHES, "-")
+    .trim()
+    // "tel:" links (RFC 3966), e.g. "tel:+1-415-555-0123;ext=12".
+    .replace(/^tel:\s*/i, "");
   if (text === "") return invalid("empty");
 
   let extension: string | null = null;

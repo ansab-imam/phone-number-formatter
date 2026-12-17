@@ -9,6 +9,8 @@ It is built for sales and CRM data cleanup: lead lists exported from forms, spre
 ## What it handles
 
 - Spaces, dots, dashes, slashes and brackets
+- Typographic dashes copied from websites, Word or PDFs (en dash, em dash, non-breaking hyphen, minus sign)
+- `tel:` links, including the `;ext=` parameter (`tel:+1-415-555-0123;ext=12`)
 - `+`, `00` and (for US/CA) `011` international prefixes
 - Trunk prefix `0` for UK, AU, IN, PK, AE and DE, including the `(0)` in `+44 (0)20 7946 0000`
 - Country code without the plus, e.g. `447700900123` with `defaultCountry: "GB"`

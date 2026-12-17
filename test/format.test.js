@@ -84,3 +84,21 @@ test("011 is not treated as an exit code outside NANP", () => {
 test("rejects an unsupported defaultCountry", () => {
   assert.throws(() => formatPhone("123", { defaultCountry: "FR" }), RangeError);
 });
+
+test("accepts typographic dashes copied from websites and documents", () => {
+  for (const dash of ["\u2010", "\u2011", "\u2012", "\u2013", "\u2014", "\u2212", "\uFF0D"]) {
+    const input = `(415) 555${dash}0123`;
+    const r = formatPhone(input, { defaultCountry: "US" });
+    assert.equal(r.e164, "+14155550123", JSON.stringify(input));
+  }
+  assert.equal(formatPhone("+44 20 7946\u00a00000 \u2013 ext. 12").extension, "12");
+});
+
+test("accepts tel: links, including the RFC 3966 ;ext= parameter", () => {
+  const r = formatPhone("tel:+1-415-555-0123;ext=12");
+  assert.equal(r.e164, "+14155550123");
+  assert.equal(r.extension, "12");
+  assert.equal(formatPhone("TEL: 020 7946 0000", { defaultCountry: "GB" }).e164, "+442079460000");
+  assert.equal(formatPhone("tel:").reason, "empty");
+  assert.equal(formatPhone("hotel: 555 0100", { defaultCountry: "US" }).valid, false);
+});
